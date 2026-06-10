@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCT CRM – Professional Invoice Format</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ========== PREMIUM MODERN STYLES ========== */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #4f46e5;
+  --primary-rgb: 79, 70, 229;
+  --phover: #4338ca;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --border: #e2e8f0;
+  --sidebar: #0f172a;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --radius: 12px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dark {
+  --bg: #0b0f19;
+  --surface: #131b2f;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --primary: #6366f1;
+  --primary-rgb: 99, 102, 241;
+  --phover: #818cf8;
+  --danger: #f87171;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --border: #1e293b;
+  --sidebar: #050811;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+}
+
+body { background: var(--bg); color: var(--text); transition: background-color 0.3s ease, color 0.3s ease; -webkit-font-smoothing: antialiased; }
+
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* SIDEBAR */
+#sidebar { width: 280px; background: var(--sidebar); color: #f8fafc; padding: 1.5rem; display: flex; flex-direction: column; transition: margin 0.3s cubic-bezier(0.4, 0, 0.2, 1); overflow-y: auto; border-right: 1px solid rgba(255,255,255,0.05); }
+#sidebar.collapsed { margin-left: -280px; }
+#sidebar h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; letter-spacing: -0.02em; }
+#sidebar h2 i { color: var(--primary); }
+.nsec { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; color: #64748b; text-transform: uppercase; padding: 1rem 1rem 0.5rem; margin-top: 0.5rem; }
+.ni { padding: 0.75rem 1rem; margin-bottom: 0.25rem; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; font-weight: 500; font-size: 0.9rem; color: #94a3b8; transition: var(--transition); }
+.ni:hover { background: rgba(255,255,255,0.06); color: #fff; transform: translateX(4px); }
+.ni.active { background: rgba(var(--primary-rgb), 0.15); color: var(--primary); font-weight: 600; border-right: 3px solid var(--primary); border-radius: 8px 0 0 8px; }
+.dark .ni.active { color: #818cf8; border-right-color: #818cf8; }
+
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+
+/* HEADER */
+header { background: rgba(255, 255, 255, 0.7); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 10; position: sticky; top: 0; }
+.dark header { background: rgba(19, 27, 47, 0.7); }
+.ha { display: flex; gap: 0.75rem; align-items: center; }
+#vt { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+
+#ca { padding: 2rem; overflow-y: auto; flex: 1; scroll-behavior: smooth; }
+
+/* CARDS */
+.card { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); transition: var(--transition); }
+.card:hover { box-shadow: var(--shadow-md); }
+.card h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; letter-spacing: -0.01em; }
+.card h4 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text); padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+
+/* BUTTONS */
+button { background: var(--primary); color: #fff; border: 1px solid transparent; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 0.875rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; transition: var(--transition); box-shadow: var(--shadow-sm); }
+button:hover { background: var(--phover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+button:active { transform: translateY(0); }
+button.sec { background: var(--surface); border: 1px solid var(--border); color: var(--text); box-shadow: none; }
+button.sec:hover { background: var(--bg); border-color: var(--muted); }
+button.danger { background: var(--danger); color: white; }
+button.danger:hover { background: #dc2626; }
+button.success { background: var(--success); color: white; }
+button.success:hover { background: #059669; }
+button.warn { background: var(--warning); color: white; }
+button.warn:hover { background: #d97706; }
+button.sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; border-radius: 6px; }
+
+/* INPUTS & FORMS */
+input, select, textarea { width: 100%; padding: 0.7rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); margin-bottom: 1rem; font-size: 0.9rem; transition: var(--transition); box-shadow: inset 0 1px 2px rgba(0,0,0,0.02); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15); }
+label { display: block; margin-bottom: 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+input[type="checkbox"] { width: auto; margin: 0; display: inline-block; cursor: pointer; accent-color: var(--primary); transform: scale(1.1); }
+
+/* UTILITIES */
+.hidden { display: none !important; }
+.fb { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.mb3 { margin-bottom: 1rem; }
+.mb4 { margin-bottom: 1.5rem; }
+.g { display: grid; gap: 1.5rem; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.g4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+/* KEY METRIC CARDS */
+.kc { display: flex; flex-direction: column; gap: 0.5rem; position: relative; overflow: hidden; padding: 1.5rem; border-left: 4px solid var(--primary); }
+.kc::before { display: none; }
+.kt { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.kv { font-size: 2rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+.ks { font-size: 0.74rem; color: var(--muted); }
+
+/* TABLES */
+.tc { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm); }
+table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+th, td { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; white-space: nowrap; }
+th { background: rgba(var(--primary-rgb), 0.03); font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+tbody tr { transition: var(--transition); }
+tbody tr:hover { background: rgba(var(--primary-rgb), 0.02); }
+tbody tr:last-child td { border-bottom: none; }
+
+/* BADGES */
+.badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem; }
+.badge.ok { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+.badge.warn { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+.badge.info { background: rgba(79, 70, 229, 0.15); color: var(--primary); }
+.badge.bad { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+/* MODALS */
+#mo { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 1000; opacity: 0; animation: fadeIn 0.2s forwards; }
+#mdl { background: var(--surface); padding: 2rem; border-radius: 16px; width: 95%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); transform: translateY(20px); animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.mh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.mh h3 { font-size: 1.25rem; font-weight: 600; margin: 0; }
+
+/* TOASTS */
+#tc2 { position: fixed; bottom: 2rem; right: 2rem; z-index: 1100; display: flex; flex-direction: column; gap: 0.75rem; pointer-events: none; }
+.toast { background: var(--surface); color: var(--text); padding: 1rem 1.25rem; border-radius: 12px; box-shadow: var(--shadow-lg); border-left: 4px solid var(--primary); display: flex; align-items: center; gap: 12px; font-size: 0.9rem; font-weight: 500; transform: translateX(100%); animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: opacity 0.3s ease; }
+.toast i { color: var(--primary); }
+.toast.danger i { color: var(--danger); border-left-color: var(--danger); }
+
+/* MISC COMPONENTS */
+.sw { position: relative; min-width: 260px; }
+.sw i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; color: var(--muted); }
+.sw input { margin: 0; padding-left: 2.75rem; border-radius: 9999px; }
+.sr { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px dashed var(--border); font-size: 0.9rem; }
+.fr { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+/* ANIMATIONS */
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes slideUp { to { transform: translateY(0); } }
+@keyframes slideIn { to { transform: translateX(0); } }
+
+/* CUSTOM SCROLLBAR */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.3); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.5); }
+</style>
+</head>
+<body>
+<!-- LOGIN SCREEN -->
+<div id="lv" style="display:flex;justify-content:center;align-items:center;height:100vh;background:var(--bg);">
+<div class="card" style="width:100%;max-width:420px;text-align:center;padding:2.8rem 2rem;">
+  <div style="margin-bottom:1rem;"><i data-lucide="shield-check" style="width:50px;height:50px;color:var(--primary);"></i></div>
+  <h2 style="margin-bottom:.4rem;">Welcome Back</h2>
+  <p style="margin-bottom:1.8rem;color:var(--muted);">Pest Control Technics CRM</p>
+  <form id="lf" onsubmit="return false;">
+    <div><label>Username</label><input type="text" id="lu" required></div>
+    <div><label>Password</label><input type="password" id="lp" required></div>
+    <label style="display:flex;align-items:center;gap:.45rem;margin-bottom:.9rem;"><input type="checkbox" id="rm"> Stay logged in</label>
+    <button type="button" id="loginBtn" style="width:100%;">Sign In</button>
+  </form>
+  <p style="margin-top:1.4rem;font-size:.68rem;">admin/admin123 | manager/manager123 | tech/tech123</p>
+</div></div>
+
+<!-- MAIN APP -->
+<div id="app-container" class="hidden">
+<nav id="sidebar">
+  <h2><i data-lucide="bug"></i> PCT CRM</h2>
+  <div id="nm" style="flex:1;"></div>
+  <div id="si2" style="margin-top:auto;padding-top:.9rem;border-top:1px solid rgba(255,255,255,.08);font-size:.7rem;">Ready</div>
+</nav>
+<main id="main">
+  <header>
+    <div class="ha">
+      <button class="sec" id="toggleSidebarBtn" style="padding:.4rem;"><i data-lucide="menu"></i></button>
+      <strong id="vt">Dashboard</strong>
+    </div>
+    <div class="ha">
+      <div id="fb" onclick="window.app.loadView('followups')" style="cursor:pointer;display:flex;align-items:center;padding:.35rem .75rem;background:var(--bg);border:1px solid var(--border);border-radius:999px;gap:.35rem;font-size:.78rem;">
+        <i data-lucide="phone-call" style="width:13px;"></i><span id="fc">Follow-ups</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:.42rem;background:var(--bg);padding:.35rem .85rem;border-radius:999px;">
+        <i data-lucide="user" style="width:13px;"></i><span id="ui"></span>
+      </div>
+      <button class="sec" id="themeToggleBtn" style="padding:.4rem;"><i data-lucide="moon"></i></button>
+      <button class="danger" id="logoutBtn" style="padding:.4rem;"><i data-lucide="log-out"></i></button>
+    </div>
+  </header>
+  <div id="ca"></div>
+</main>
+</div>
+
+<!-- MODAL -->
+<div id="mo" onclick="if(event.target===this)window.app.closeModal()">
+<div id="mdl">
+  <div class="mh"><h3 id="mt"></h3><button class="sec" onclick="window.app.closeModal()">✕</button></div>
+  <div id="mb"></div>
+</div></div>
+<div id="tc2"></div>
+
+<script>
+// ===================== UTILITIES =====================
+const Utils = {
+  toast(msg, type='success') {
+    const c = document.getElementById('tc2');
+    const t = document.createElement('div'); t.className = 'toast';
+    const icon = type === 'success' ? 'check-circle' : (type === 'danger' ? 'alert-circle' : 'info');
+    t.innerHTML = `<i data-lucide="${icon}"></i> ${msg}`;
+    c.appendChild(t); if(window.lucide) lucide.createIcons();
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+  },
+  currency(n) { return '₹' + parseFloat(n||0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,'); },
+  daysUntil(ds) { if(!ds) return null; return Math.ceil((new Date(ds) - new Date()) / 86400000); },
+  badge(text, type) { return `<span class="badge ${type}">${text}</span>`; },
+  table(data, cols, actions, emptyMsg = 'No records found.') {
+    if(!data || !data.length) return `<div style="padding:2rem;text-align:center;color:var(--muted);"><i data-lucide="inbox" style="width:36px;opacity:.3;"></i><p>${emptyMsg}</p></div>`;
+    let h = `<div class="tc"><table><thead><tr>`;
+    cols.forEach(c => h += `<th>${c.label}</th>`);
+    if(actions) h += `<th>Actions</th>`;
+    h += `</tr></thead><tbody>`;
+    data.forEach(row => {
+      h += `<tr>`;
+      cols.forEach(c => {
+        let val = row[c.key] || '—';
+        if(c.format) val = c.format(val, row);
+        h += `<td>${val}</td>`;
+      });
+      if(actions) h += `<td><div style="display:flex;gap:4px;flex-wrap:wrap;">${actions(row)}</div></td>`;
+      h += `</tr>`;
+    });
+    h += `</tbody></tr></div>`;
+    return h;
+  },
+  numberToWords(num) {
+    const a = ['','One ','Two ','Three ','Four ','Five ','Six ','Seven ','Eight ','Nine ','Ten ','Eleven ','Twelve ','Thirteen ','Fourteen ','Fifteen ','Sixteen ','Seventeen ','Eighteen ','Nineteen '];
+    const b = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+    if ((num = num.toString()).length > 9) return 'overflow';
+    let n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+    if (!n) return ''; let s = '';
+    s += (n[1] != 0) ? (a[+n[1]] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'Crore ' : '';
+    s += (n[2] != 0) ? (a[+n[2]] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'Lakh ' : '';
+    s += (n[3] != 0) ? (a[+n[3]] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'Thousand ' : '';
+    s += (n[4] != 0) ? (a[+n[4]] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'Hundred ' : '';
+    s += (n[5] != 0) ? ((s != '') ? 'and ' : '') + (a[+n[5]] || b[n[5][0]] + ' ' + a[n[5][1]]) + 'Only' : 'Only';
+    return s;
+  }
+};
+
+// ===================== JSONBIN CLOUD =====================
+const JSONBIN_API_KEY = "$2a$10$faeguGZ2l6OKA1V5eBf7o.hswiOtlSPOtmrRvg6q9nNg0DgmsVtOe";
+const JSONBIN_BIN_ID   = "6a266d5cf5f4af5e29c9b05e";
+
+let lastSyncSuccess = true;
+
+async function saveToCloud(db) {
+  try {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Master-Key": JSONBIN_API_KEY },
+      body: JSON.stringify(db)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    lastSyncSuccess = true;
+    return true;
+  } catch (err) {
+    console.error("Save to cloud failed", err);
+    lastSyncSuccess = false;
+    Utils.toast("Cloud save failed! Check console.", "danger");
+    return false;
+  }
+}
+
+async function loadFromCloud() {
+  try {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+      headers: { "X-Master-Key": JSONBIN_API_KEY }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data.record;
+  } catch (err) {
+    console.error("Load from cloud failed", err);
+    return null;
+  }
+}
+
+// ===================== STORE =====================
+class Store {
+  constructor() {
+    this.services = ['Cockroach Treatment','Termite Treatment','Rodent Control','Mosquito Fogging','Bed Bug Treatment','Sanitization','General Pest Control','Wood Borer Treatment','Snake Control Treatment'];
+   this.areas = [
+  // Central & Old City
+  "Abids", "Afzal Gunj", "Begum Bazaar", "Charminar", "Dar-ul-Shifa", "Goshamahal", "Hyderabad Main (GPO)", "Koti", "Malakpet", "Moghalpura", "Mozamjahi Market", "Nampally", "Old City (Chudi Bazaar)", "Osmania University", "Purani Haveli", "Raj Bhavan Road", "Sultan Bazar", "Tilak Road", "Yakutpura",
+  
+  // South & South‑West
+  "Aramghar", "Attapur", "Bahadurpura", "Barkas", "Chandrayangutta", "Dabeerpura", "Falaknuma", "Himayatnagar", "Jahanuma", "Kanchanbagh", "Lal Darwaza", "Moinabad", "Narsingi", "Rajendranagar", "Santosh Nagar", "Shamshabad", "Suncity", "Tolichowki", "Uppuguda",
+  
+  // West & North‑West (IT Corridor)
+  "Banjara Hills (All Roads)", "Banjara Hills Road No.1 to 12", "Film Nagar", "Jubilee Hills (All Roads)", "Jubilee Hills Checkpost", "Khajaguda", "Kondapur", "Madhapur", "Gachibowli", "Kavuri Hills", "Financial District", "Nanakramguda", "HITEC City", "Manikonda", "Puppalguda", "Tellapur", "Nallagandla", "Serilingampally", "Miyapur", "Bachupally", "Kukatpally", "KPHB Colony", "Kukatpally Housing Board", "Moosapet", "BHEL", "Chanda Nagar", "Lingampally", "Chandanagar", "Hafeezpet", "Vivekananda Nagar", "Rudraram",
+  
+  // North & North‑East
+  "Alwal", "Bowenpally", "Balanagar", "Bolarum", "Chilkalguda", "Domalguda", "Gandhinagar", "Jeedimetla", "Karkhana", "Lalaguda", "Malkajgiri", "Mettuguda", "Nacharam", "Neredmet", "R.K. Puram", "Safilguda", "Santhi Nagar", "Sikanderabad", "Tarnaka", "Trimulgherry", "Uppal", "ECIL X Roads", "Habsiguda", "AS Rao Nagar", "Cherlapalli", "Kushaiguda", "Nagole",
+  
+  // East & South‑East
+  "Amberpet", "Dilsukhnagar", "Gaddiannaram", "Chaitanyapuri", "Kothapet", "L.B. Nagar", "Mansoorabad", "Nagarjuna Sagar Road", "Ramanthapur", "Saroornagar", "Sagar Ring Road", "Hayathnagar", "Vanastalipuram", "Pocharam", "Boduppal", "Medipally", "Ghatkesar",
+  
+  // New & Developing Areas
+  "Bandlaguda Jagir", "Kismatpur", "Peerancheru", "Shadnagar", "Moula Ali", "Kapra", "ECIL", "Hyder Nagar", "Yapral", "Sainikpuri", "A.S. Rao Nagar", "Sri Nagar Colony", "Ameerpet", "S.R. Nagar", "Erragadda", "Sanjeeva Reddy Nagar", "Yellareddyguda", "Srinagar Colony", "Punjagutta", "Somajiguda", "Khairatabad", "Masab Tank", "Lakdi-ka-pul", "Saifabad", "Secretariat",
+  
+  // Additional Important Localities
+  "Shalibanda", "Moghalpura", "Kachiguda", "Narayanguda", "Domalguda", "Himayathnagar", "Basheerbagh", "Lakdikapul", "Khairtabad", "Irrum Manzil", "Begumpet", "Shamirpet", "Kompally", "Suchitra", "Jeedimetla", "Quthbullapur", "Patancheru", "Sangareddy", "Medchal", "Gundlapochampally", "Bowrampet"
+];
+    this.contractTypes = ['General Pest','Termite','Rodent','Mosquito Fogging','Bed Bug','Pre-Construction Termite','Post-Construction Termite','Snake Control Treatment'];
+    this.defaultData = {
+      users: [
+        {id:'u1', username:'admin', pass:'admin123', role:'admin'},
+        {id:'u2', username:'manager', pass:'manager123', role:'manager'},
+        {id:'u3', username:'tech', pass:'tech123', role:'technician'}
+      ],
+      customers: [{id:'c1', name:'Acme Corp', phone:'9876543210', email:'contact@acme.com', address:'Hi-Tech City, Hyderabad', area:'Hi-Tech City', followupDate:'', followupNote:''}],
+      invoices: [], jobs: [], amc: [], inventory: [], logs: [],
+      settings: { theme:'light', companyName:'PEST CONTROL TECHNICS', companyAddress:'3-4-607, 1st Floor, NARAYANGUDA, Hyderabad-29', companyPhone:'', companyGST:'', companyTagline:'Creating a Pest free environment since 1989', companyEmail:'info@pesttech.in', companyLogo: null, memberLogo: null }
+    };
+    this.db = null;
+    this.initPromise = this.init();
+  }
+
+  async init() {
+    const cloud = await loadFromCloud();
+    if (cloud) {
+      this.db = cloud;
+    } else {
+      const local = localStorage.getItem('pct_cloud_v1');
+      this.db = local ? JSON.parse(local) : JSON.parse(JSON.stringify(this.defaultData));
+    }
+    if (!this.db.users) this.db.users = this.defaultData.users;
+    if (!this.db.customers) this.db.customers = this.defaultData.customers;
+    if (!this.db.settings) this.db.settings = this.defaultData.settings;
+    if (!this.db.settings.hasOwnProperty('memberLogo')) this.db.settings.memberLogo = null;
+    await this.save();
+    if (window.app && window.app.refreshCurrentView) window.app.refreshCurrentView();
+  }
+
+  async save() {
+    localStorage.setItem('pct_cloud_v1', JSON.stringify(this.db));
+    this.updateIndicator();
+    await saveToCloud(this.db);
+  }
+
+  updateIndicator() {
+    const el = document.getElementById('si2');
+    if(el) {
+      const t = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const status = lastSyncSuccess ? '✅ Cloud saved' : '⚠️ Cloud save failed';
+      el.innerHTML = `<i data-lucide="cloud" style="width:10px;"></i> ${status} ${t}`;
+      if(window.lucide) lucide.createIcons();
+    }
+  }
+
+  get(table) { return this.db[table] || []; }
+  byId(table, id) { return this.get(table).find(x => x.id === id); }
+
+  async add(table, item) {
+    if(!this.db[table]) this.db[table] = [];
+    item.id = Date.now().toString(36) + Math.random().toString(36).substr(2,5);
+    item.createdAt = new Date().toISOString();
+    this.db[table].push(item);
+    await this.save();
+    return item;
+  }
+
+  async update(table, id, data) {
+    const idx = this.db[table].findIndex(x => x.id === id);
+    if(idx !== -1) {
+      this.db[table][idx] = { ...this.db[table][idx], ...data, updatedAt: new Date().toISOString() };
+      await this.save();
+    }
+  }
+
+  async delete(table, id) {
+    this.db[table] = this.db[table].filter(x => x.id !== id);
+    await this.save();
+  }
+
+  async addLog(action) {
+    if(!this.db.logs) this.db.logs = [];
+    const user = window.app?.me?.username || 'System';
+    this.db.logs.unshift({ id: Date.now(), user, action, time: new Date().toLocaleString() });
+    if(this.db.logs.length > 300) this.db.logs.pop();
+    await this.save();
+  }
+}
+
+// ===================== APP =====================
+class App {
+  constructor() {
+    this.me = null;
+    this.charts = {};
+    this.currentView = 'dashboard';
+    this.init();
+  }
+  async init() {
+    this.store = new Store();
+    await this.store.initPromise;
+    this.initEventListeners();
+    this.autoLogin();
+  }
+  initEventListeners() {
+    document.getElementById('loginBtn').addEventListener('click', () => this.login());
+    document.getElementById('logoutBtn').addEventListener('click', () => this.logout());
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => this.toggleSidebar());
+    document.getElementById('themeToggleBtn').addEventListener('click', () => this.toggleTheme());
+    document.getElementById('nm').addEventListener('click', (e) => {
+      const item = e.target.closest('.ni');
+      if(item && item.dataset.view) this.loadView(item.dataset.view);
+    });
+  }
+  async autoLogin() {
+    try {
+      const raw = sessionStorage.getItem('pct_s') || localStorage.getItem('pct_r');
+      if(raw) {
+        const sess = JSON.parse(raw);
+        const user = this.store.get('users').find(u => u.id === sess.id && u.username === sess.username);
+        if(user) { this.doLogin(user, !!localStorage.getItem('pct_r')); return true; }
+      }
+    } catch(e) {}
+    document.getElementById('lv').style.display = 'flex';
+    lucide.createIcons();
+    return false;
+  }
+  async login() {
+    const username = document.getElementById('lu').value.trim();
+    const password = document.getElementById('lp').value;
+    const remember = document.getElementById('rm').checked;
+    const user = this.store.get('users').find(u => u.username === username && u.pass === password);
+    if(user) this.doLogin(user, remember);
+    else Utils.toast('Invalid credentials', 'danger');
+  }
+  async doLogin(user, remember) {
+    this.me = user;
+    sessionStorage.setItem('pct_s', JSON.stringify({ id: user.id, username: user.username }));
+    if(remember) localStorage.setItem('pct_r', sessionStorage.getItem('pct_s'));
+    else localStorage.removeItem('pct_r');
+    document.getElementById('lv').style.display = 'none';
+    document.getElementById('app-container').classList.remove('hidden');
+    document.getElementById('ui').innerText = `${user.username} · ${user.role}`;
+    this.buildMenu();
+    this.loadView('dashboard');
+    this.updateFollowupBell();
+    if(this.store.db.settings.theme === 'dark') document.body.classList.add('dark');
+  }
+  logout() {
+    this.me = null;
+    sessionStorage.removeItem('pct_s');
+    localStorage.removeItem('pct_r');
+    document.getElementById('lv').style.display = 'flex';
+    document.getElementById('app-container').classList.add('hidden');
+    document.getElementById('lf').reset();
+    Object.values(this.charts).forEach(c => c && c.destroy());
+    this.charts = {};
+  }
+  refreshCurrentView() { if(this.currentView) this.loadView(this.currentView); }
+  toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+  toggleTheme() {
+    document.body.classList.toggle('dark');
+    this.store.db.settings.theme = document.body.classList.contains('dark') ? 'dark' : 'light';
+    this.store.save();
+    if(this.currentView === 'dashboard') this.renderDashboard();
+  }
+  buildMenu() {
+    const views = {
+      dashboard: { title:'Dashboard', icon:'layout-dashboard', roles:['admin','manager','technician'] },
+      customers: { title:'Customers', icon:'users', roles:['admin','manager','technician'] },
+      followups: { title:'Follow-Ups', icon:'phone-call', roles:['admin','manager'] },
+      jobs: { title:'Jobs & Scheduling', icon:'calendar-days', roles:['admin','manager','technician'] },
+      invoices: { title:'Invoices & Billing', icon:'file-text', roles:['admin','manager'] },
+      amc: { title:'AMC Contracts', icon:'refresh-cw', roles:['admin','manager'] },
+      inventory: { title:'Inventory & Chemicals', icon:'package', roles:['admin','manager'] },
+      reports: { title:'Reports', icon:'bar-chart-3', roles:['admin','manager'] },
+      settings: { title:'Settings & Users', icon:'settings', roles:['admin'] }
+    };
+    const container = document.getElementById('nm');
+    container.innerHTML = '';
+    let lastSection = '';
+    for(const [key,val] of Object.entries(views)) {
+      if(!val.roles.includes(this.me.role)) continue;
+      const section = (key === 'reports' || key === 'settings') ? 'Reports' : 'Main';
+      if(section !== lastSection) { lastSection = section; container.innerHTML += `<div class="nsec">${section}</div>`; }
+      const div = document.createElement('div'); div.className = 'ni'; div.dataset.view = key;
+      div.innerHTML = `<i data-lucide="${val.icon}" style="width:15px;"></i><span>${val.title}</span>`;
+      div.onclick = () => this.loadView(key);
+      container.appendChild(div);
+    }
+    lucide.createIcons();
+  }
+  loadView(view) {
+    if(!this.me) return;
+    const methodName = 'render' + view.charAt(0).toUpperCase() + view.slice(1);
+    if(typeof this[methodName] !== 'function') view = 'dashboard';
+    this.currentView = view;
+    document.getElementById('vt').innerText = view.charAt(0).toUpperCase() + view.slice(1);
+    document.querySelectorAll('.ni').forEach(el => el.classList.toggle('active', el.dataset.view === view));
+    document.getElementById('ca').innerHTML = '';
+    Object.values(this.charts).forEach(c => c && c.destroy());
+    this.charts = {};
+    this[methodName]();
+    lucide.createIcons();
+    this.updateFollowupBell();
+  }
+  openModal(title, html) {
+    document.getElementById('mt').innerText = title;
+    document.getElementById('mb').innerHTML = html;
+    document.getElementById('mo').style.display = 'flex';
+    lucide.createIcons();
+  }
+  closeModal() { document.getElementById('mo').style.display = 'none'; }
+  updateFollowupBell() {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const due = this.store.get('customers').filter(c => {
+      if(!c.followupDate) return false;
+      const d = new Date(c.followupDate); d.setHours(0,0,0,0);
+      return d <= today;
+    }).length;
+    document.getElementById('fc').innerText = due > 0 ? `${due} due today` : 'Follow-ups';
+  }
+  // ----- DASHBOARD -----
+  renderDashboard() {
+    const invs = this.store.get('invoices');
+    const jobs = this.store.get('jobs');
+    const custs = this.store.get('customers');
+    const totalRev = invs.reduce((s,i)=>s+Number(i.total||0),0);
+    const pendingJobs = jobs.filter(j=>j.status !== 'Completed').length;
+    document.getElementById('ca').innerHTML = `
+      <div class="g g3 mb4">
+        <div class="card kc"><div class="kt">Total Revenue</div><div class="kv">${Utils.currency(totalRev)}</div></div>
+        <div class="card kc"><div class="kt">Customers</div><div class="kv">${custs.length}</div></div>
+        <div class="card kc"><div class="kt">Pending Jobs</div><div class="kv">${pendingJobs}</div></div>
+      </div>
+      <div class="card"><h3>Welcome, ${this.me.username}</h3><p>Use the menu to manage customers, jobs, invoices, and AMC contracts.</p></div>
+    `;
+  }
+  // ----- CUSTOMERS -----
+  renderCustomers() {
+    const data = this.store.get('customers');
+    const today = new Date(); today.setHours(0,0,0,0);
+    const cols = [
+      { key:'name', label:'Name', format:(v,r)=>`<strong style="cursor:pointer;color:var(--primary);" onclick="window.app.viewCustomer('${r.id}')">${v}</strong>` },
+      { key:'phone', label:'Phone' }, { key:'email', label:'Email' }, { key:'area', label:'Area' },
+      { key:'followupDate', label:'Follow-Up', format:v => {
+          if(!v) return '—';
+          const d = new Date(v); d.setHours(0,0,0,0);
+          const diff = Math.ceil((d-today)/86400000);
+          if(diff<0) return Utils.badge(`Overdue ${-diff}d`, 'bad');
+          if(diff===0) return Utils.badge('Today', 'warn');
+          return Utils.badge(`In ${diff}d`, 'info');
+        } }
+    ];
+    const actions = (row) => `
+      <button class="sec sm" onclick="window.app.viewCustomer('${row.id}')">👁️</button>
+      <button class="sec sm" onclick="window.app.showCustomerForm('${row.id}')">✏️</button>
+      <button class="danger sm" onclick="window.app.deleteCustomer('${row.id}')">🗑️</button>
+    `;
+    document.getElementById('ca').innerHTML = `
+      <div class="fb mb3"><div class="sw"><i data-lucide="search"></i><input type="text" id="searchCustomers" placeholder="Search..." oninput="window.app.filterTable('customers')"></div><button onclick="window.app.showCustomerForm()">+ Add Customer</button></div>
+      <div class="card" style="padding:0;" id="customersTable">${Utils.table(data, cols, actions, 'No customers yet.')}</div>
+    `;
+  }
+  showCustomerForm(id) {
+    const c = id ? this.store.byId('customers', id) : {};
+    const areaOptions = this.store.areas.map(a => `<option value="${a}" ${c.area===a ? 'selected' : ''}>${a}</option>`).join('');
+    this.openModal(id ? 'Edit Customer' : 'Add Customer', `
+      <form onsubmit="window.app.saveCustomer(event, '${id||''}')">
+        <div class="fr"><div><label>Name *</label><input name="name" required value="${c.name||''}"></div><div><label>Phone *</label><input name="phone" required value="${c.phone||''}"></div></div>
+        <div class="fr"><div><label>Email</label><input name="email" value="${c.email||''}"></div><div><label>Area</label><select name="area"><option value="">Select...</option>${areaOptions}</select></div></div>
+        <label>Address</label><textarea name="address" rows="2">${c.address||''}</textarea>
+        <div style="background:rgba(79,70,229,.05);border-radius:8px;padding:0.8rem;margin-bottom:1rem;"><strong>Follow-up Reminder</strong>
+          <div class="fr"><div><label>Date</label><input type="date" name="followupDate" value="${c.followupDate||''}"></div><div><label>Note</label><input name="followupNote" value="${c.followupNote||''}"></div></div>
+        </div>
+        <button type="submit">Save Customer</button>
+      </form>
+    `);
+  }
+  async saveCustomer(e, id) {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    if(id) await this.store.update('customers', id, data);
+    else await this.store.add('customers', data);
+    this.closeModal();
+    this.renderCustomers();
+    Utils.toast(id ? 'Customer updated' : 'Customer added');
+  }
+  async deleteCustomer(id) { if(confirm('Delete?')) { await this.store.delete('customers', id); this.renderCustomers(); } }
+  viewCustomer(id) {
+    const c = this.store.byId('customers', id);
+    if(!c) return;
+    this.openModal(c.name, `<p>Phone: ${c.phone}</p><p>Email: ${c.email||'N/A'}</p><p>Area: ${c.area||'N/A'}</p><p>Address: ${c.address||'N/A'}</p>`);
+  }
+  filterTable(table) {
+    const q = document.getElementById(`search${table.charAt(0).toUpperCase()+table.slice(1)}`)?.value.toLowerCase() || '';
+    const rows = document.querySelectorAll(`#${table}Table tbody tr`);
+    rows.forEach(tr => tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none');
+  }
+  // ----- FOLLOW-UPS -----
+  renderFollowups() {
+    const custs = this.store.get('customers').filter(c => c.followupDate);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const due = custs.filter(c => { const d=new Date(c.followupDate); d.setHours(0,0,0,0); return d <= today; });
+    document.getElementById('ca').innerHTML = `<div class="card"><h3>📞 Follow-ups</h3>${due.map(c=>`<div><strong>${c.name}</strong> - ${c.phone}<br>${c.followupNote||''}<br><button class="sm success" onclick="window.app.markFollowupDone('${c.id}')">✓ Done</button></div>`).join('')||'<p>No follow-ups due today.</p>'}</div>`;
+  }
+  async markFollowupDone(id) { await this.store.update('customers', id, { followupDate: '', followupNote: '' }); this.loadView('followups'); }
+  // ----- JOBS -----
+  renderJobs() {
+    const jobs = this.store.get('jobs');
+    const custs = this.store.get('customers');
+    const cols = [{ key:'date', label:'Date' }, { key:'customerId', label:'Customer', format:v=>custs.find(c=>c.id===v)?.name || 'Unknown' }, { key:'service', label:'Service' }, { key:'status', label:'Status', format:v=>Utils.badge(v, v==='Completed'?'ok':'warn') }];
+    const actions = (row) => `<button class="sec sm" onclick="window.app.advanceJobStatus('${row.id}')">⏩</button><button class="danger sm" onclick="window.app.deleteJob('${row.id}')">🗑️</button>`;
+    document.getElementById('ca').innerHTML = `
+      <div class="fb mb3"><button onclick="window.app.showJobForm()">+ Assign Job</button></div>
+      <div class="card" style="padding:0;" id="jobsTable">${Utils.table(jobs, cols, actions, 'No jobs yet.')}</div>
+    `;
+  }
+  showJobForm() {
+    const custs = this.store.get('customers');
+    const techs = this.store.get('users').filter(u => u.role === 'technician');
+    this.openModal('Assign Job', `<form onsubmit="window.app.saveJob(event)"><select name="customerId" required>${custs.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select><select name="service" required>${this.store.services.map(s=>`<option>${s}</option>`).join('')}</select><select name="techId">${techs.map(t=>`<option>${t.username}</option>`).join('')}</select><input type="date" name="date" required><textarea name="notes"></textarea><button type="submit">Assign</button></form>`);
+  }
+  async saveJob(e) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.target)); data.status = 'Pending'; await this.store.add('jobs', data); this.closeModal(); this.renderJobs(); Utils.toast('Job assigned'); }
+  async advanceJobStatus(id) { const job = this.store.byId('jobs', id); const statuses = ['Pending','Assigned','In Progress','Completed']; const next = statuses[Math.min(statuses.indexOf(job.status)+1,3)]; await this.store.update('jobs', id, { status: next }); this.renderJobs(); }
+  async deleteJob(id) { if(confirm('Delete job?')) { await this.store.delete('jobs', id); this.renderJobs(); } }
+  // ----- INVOICES (professional print format restored) -----
+  renderInvoices() {
+    const invs = this.store.get('invoices');
+    const custs = this.store.get('customers');
+    const cols = [
+      { key:'invNum', label:'Invoice #' }, { key:'date', label:'Date' },
+      { key:'customerId', label:'Customer', format:v=>custs.find(c=>c.id===v)?.name || 'Unknown' },
+      { key:'total', label:'Amount', format:v=>Utils.currency(v) },
+      { key:'paymentStatus', label:'Status', format:v=>Utils.badge(v||'Unpaid', v==='Paid'?'ok':'warn') }
+    ];
+    const actions = (row) => `<button class="sec sm" onclick="window.app.printInvoice('${row.id}')">🖨️</button><button class="${row.paymentStatus==='Paid'?'sec':'success'} sm" onclick="window.app.togglePaymentStatus('${row.id}')">${row.paymentStatus==='Paid'?'Paid':'Mark Paid'}</button><button class="danger sm" onclick="window.app.deleteInvoice('${row.id}')">🗑️</button>`;
+    document.getElementById('ca').innerHTML = `
+      <div class="fb mb3"><button onclick="window.app.showInvoiceForm()">+ Create Invoice</button></div>
+      <div class="card" style="padding:0;" id="invoicesTable">${Utils.table(invs, cols, actions, 'No invoices yet.')}</div>
+    `;
+  }
+  showInvoiceForm() {
+    const custs = this.store.get('customers');
+    const invNum = `INV-${new Date().getFullYear()}-${Date.now().toString().slice(-5)}`;
+    this.openModal('Create Invoice', `
+      <form onsubmit="window.app.saveInvoice(event)" id="invoiceForm">
+        <div class="fr"><div><label>Invoice #</label><input name="invNum" value="${invNum}" readonly></div><div><label>Date</label><input type="date" name="date" required value="${new Date().toISOString().slice(0,10)}"></div></div>
+        <div class="fr"><div><label>Work Order No.</label><input name="workOrderNo" placeholder="Optional"></div><div><label>Description / Month</label><input name="serviceDescription" placeholder="e.g., General pest control for May 2026"></div></div>
+        <label>Customer *</label><select name="customerId" required><option value="">Select...</option>${custs.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select>
+        <h4>Line Items</h4>
+        <table id="invLines" style="width:100%;margin-bottom:0.5rem;"><thead><tr><th>Service</th><th>Amount (₹)</th><th></th></tr></thead><tbody><tr><td><select class="invService" style="margin:0;">${this.store.services.map(s=>`<option>${s}</option>`).join('')}</select><tr><td><input type="number" class="invAmount" oninput="window.app.calcInvoiceTotal()" min="0" step="1" placeholder="0"></td><td><button type="button" class="danger sm" onclick="this.closest('tr').remove();window.app.calcInvoiceTotal()">✕</button></td></tr></tbody></table>
+        <button type="button" class="sec sm" onclick="window.app.addInvoiceLine()">+ Add Line</button>
+        <div class="g g3" style="margin-top:0.8rem;"><div><label>Subtotal</label><input id="invSub" readonly></div><div><label>GST 0%</label><input id="invGst" readonly></div><div><label>Total</label><input name="total" id="invTotal" readonly></div></div>
+        <label>Payment Status</label><select name="paymentStatus"><option>Unpaid</option><option>Partial</option><option>Paid</option></select>
+        <button type="submit">Generate Invoice</button>
+      </form>
+    `);
+    setTimeout(() => this.calcInvoiceTotal(), 50);
+  }
+  addInvoiceLine() {
+    const tbody = document.querySelector('#invLines tbody');
+    const row = document.createElement('tr');
+    row.innerHTML = `<tr><select class="invService" style="margin:0;">${this.store.services.map(s=>`<option>${s}</option>`).join('')}</select></td><td><input type="number" class="invAmount" oninput="window.app.calcInvoiceTotal()" min="0" placeholder="0"></td><td><button type="button" class="danger sm" onclick="this.closest('tr').remove();window.app.calcInvoiceTotal()">✕</button></td>`;
+    tbody.appendChild(row);
+  }
+  calcInvoiceTotal() {
+    const amounts = Array.from(document.querySelectorAll('.invAmount')).map(inp => Number(inp.value) || 0);
+    const sub = amounts.reduce((a,b)=>a+b,0);
+    const gst = sub * 0;
+    const tot = sub + gst;
+    if(document.getElementById('invSub')) document.getElementById('invSub').value = sub.toFixed(2);
+    if(document.getElementById('invGst')) document.getElementById('invGst').value = gst.toFixed(2);
+    if(document.getElementById('invTotal')) document.getElementById('invTotal').value = tot.toFixed(2);
+  }
+  async saveInvoice(e) {
+    e.preventDefault();
+    const form = e.target.closest('form');
+    const invNum = form.invNum.value;
+    const date = form.date.value;
+    const workOrderNo = form.workOrderNo?.value || '';
+    const serviceDescription = form.serviceDescription?.value || '';
+    const customerId = form.customerId.value;
+    const paymentStatus = form.paymentStatus.value;
+    const total = parseFloat(document.getElementById('invTotal').value);
+    const services = Array.from(document.querySelectorAll('.invService')).map(s => s.value);
+    const amounts = Array.from(document.querySelectorAll('.invAmount')).map(a => Number(a.value) || 0);
+    const lines = services.map((s,i) => ({ service: s, amount: amounts[i] }));
+    await this.store.add('invoices', { invNum, date, workOrderNo, serviceDescription, customerId, total, paymentStatus, lines });
+    this.closeModal();
+    this.renderInvoices();
+    Utils.toast('Invoice created');
+  }
+  async togglePaymentStatus(id) { const inv = this.store.byId('invoices', id); await this.store.update('invoices', id, { paymentStatus: inv.paymentStatus === 'Paid' ? 'Unpaid' : 'Paid' }); this.renderInvoices(); }
+  async deleteInvoice(id) { if(confirm('Delete invoice?')) { await this.store.delete('invoices', id); this.renderInvoices(); } }
+  printInvoice(id) {
+    const inv = this.store.byId('invoices', id);
+    const cust = this.store.byId('customers', inv.customerId);
+    const s = this.store.db.settings;
+    const lines = inv.lines || [];
+    const totalNum = parseFloat(inv.total) || 0;
+    const words = Utils.numberToWords(Math.round(totalNum));
+    const win = window.open('', '_blank');
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head><title>Invoice ${inv.invNum}</title>
+      <style>
+        body { font-family: 'Inter', Arial, sans-serif; margin: 0; padding: 12mm; background: white; color: black; }
+        .invoice-container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+        .logo-area { display: flex; gap: 15px; align-items: center; }
+        .logo-area img { max-height: 70px; max-width: 150px; object-fit: contain; }
+        .company-details { text-align: right; }
+        .company-name { font-size: 22px; font-weight: 700; color: #0b6b3a; margin: 0; }
+        .tagline { font-size: 12px; color: #555; }
+        .address { font-size: 11px; margin: 4px 0; }
+        .invoice-title { text-align: center; font-size: 18px; font-weight: bold; margin: 15px 0; text-decoration: underline; }
+        .info-row { display: flex; justify-content: space-between; margin: 8px 0; font-size: 13px; }
+        .info-row strong { width: 120px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; font-size: 12px; }
+        th { background: #f5f5f5; }
+        .total-row { font-weight: bold; background: #f9f9f9; }
+        .words { margin: 15px 0; font-size: 12px; }
+        .signatures { display: flex; justify-content: space-between; margin-top: 40px; font-size: 11px; }
+        hr { margin: 10px 0; }
+        @media print { body { margin: 0; padding: 0; } }
+      </style>
+      </head>
+      <body>
+      <div class="invoice-container">
+        <div class="header">
+          <div class="logo-area">
+            ${s.companyLogo ? `<img src="${s.companyLogo}" alt="Company Logo">` : '<h2 style="color:#0b6b3a;">PEST CONTROL TECHNICS</h2>'}
+            ${s.memberLogo ? `<img src="${s.memberLogo}" alt="Member Logo">` : ''}
+          </div>
+          <div class="company-details">
+            <div class="company-name">${s.companyName || 'PEST CONTROL TECHNICS'}</div>
+            <div class="tagline">${s.companyTagline || 'Creating a Pest free environment since 1989'}</div>
+            <div class="address">${s.companyAddress || '3-4-607, 1st Floor, NARAYANGUDA, Hyderabad-29'}</div>
+            <div class="address">Email: ${s.companyEmail || 'info@pesttech.in'}</div>
+          </div>
+        </div>
+        <div class="invoice-title">TAX INVOICE</div>
+        <div class="info-row"><strong>To M/s:</strong> ${cust?.name || ''}</div>
+        <div class="info-row"><strong>Invoice No:</strong> ${inv.invNum}</div>
+        <div class="info-row"><strong>Date:</strong> ${inv.date}</div>
+        <div class="info-row"><strong>Work Order No:</strong> ${inv.workOrderNo || '—'}</div>
+        <div class="info-row"><strong>Description:</strong> ${inv.serviceDescription || 'General pest control & rodent control treatment'}</div>
+        <table>
+          <thead><tr><th>Description of Service</th><th style="text-align:right">Amount (₹)</th></tr></thead>
+          <tbody>${lines.map(l => `<tr><td>${l.service}</td><td style="text-align:right">${Number(l.amount).toFixed(2)}</td></tr>`).join('')}
+          <tr class="total-row"><td style="text-align:right"><strong>Total</strong></td><td style="text-align:right"><strong>₹${totalNum.toFixed(2)}</strong></td></tr>
+          </tbody>
+        </table>
+        <div class="words"><strong>Rupees:</strong> ${words}</div>
+        <div class="signatures">
+          <div>Prepared by<br><br><br>_________________</div>
+          <div>Checked by<br><br><br>_________________</div>
+          <div>Manager<br><br><br>_________________</div>
+        </div>
+        <hr><p style="font-size:10px; text-align:center;">Thank you for your business</p>
+      </div>
+      <script>window.onload = function() { window.print(); window.close(); }<\/script>
+      </body>
+      </html>
+    `);
+    win.document.close();
+  }
+  // ----- AMC -----
+  renderAmc() {
+    const amcs = this.store.get('amc');
+    const custs = this.store.get('customers');
+    const cols = [
+      { key:'customerId', label:'Customer', format:v=>custs.find(c=>c.id===v)?.name || 'Unknown' },
+      { key:'contractType', label:'Type' }, { key:'startDate', label:'Start' }, { key:'endDate', label:'End' }, { key:'amount', label:'Amount', format:v=>v?Utils.currency(v):'—' }
+    ];
+    const actions = (row) => `<button class="success sm" onclick="window.app.renewAmcContract('${row.id}')">Renew</button><button class="sec sm" onclick="window.app.showAmcForm('${row.id}')">✏️</button><button class="danger sm" onclick="window.app.deleteAmc('${row.id}')">🗑️</button>`;
+    document.getElementById('ca').innerHTML = `
+      <div class="fb mb3"><button onclick="window.app.showAmcForm()">+ New Contract</button></div>
+      <div class="card" style="padding:0;" id="amcTable">${Utils.table(amcs, cols, actions, 'No AMC contracts.')}</div>
+    `;
+  }
+  showAmcForm(id) {
+    const a = id ? this.store.byId('amc', id) : {};
+    const custs = this.store.get('customers');
+    this.openModal(id ? 'Edit AMC' : 'New AMC Contract', `
+      <form onsubmit="window.app.saveAmc(event, '${id||''}')">
+        <label>Customer</label><select name="customerId" required>${custs.map(c=>`<option value="${c.id}" ${a.customerId===c.id?'selected':''}>${c.name}</option>`).join('')}</select>
+        <div class="fr"><div><label>Contract Type</label><select name="contractType">${this.store.contractTypes.map(t=>`<option ${a.contractType===t?'selected':''}>${t}</option>`).join('')}</select></div><div><label>Amount (₹)</label><input type="number" name="amount" value="${a.amount||''}"></div></div>
+        <div class="fr"><div><label>Start Date</label><input type="date" name="startDate" required value="${a.startDate||new Date().toISOString().slice(0,10)}"></div><div><label>End Date</label><input type="date" name="endDate" required value="${a.endDate||''}"></div></div>
+        <label>Warranty Expiry</label><input type="date" name="warrantyExpiry" value="${a.warrantyExpiry||''}">
+        <label>Notes</label><textarea name="notes">${a.notes||''}</textarea>
+        <button type="submit">Save Contract</button>
+      </form>
+    `);
+  }
+  async saveAmc(e, id) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.target)); if(id) await this.store.update('amc', id, data); else await this.store.add('amc', data); this.closeModal(); this.renderAmc(); Utils.toast('AMC saved'); }
+  async renewAmcContract(id) { const a = this.store.byId('amc', id); const newEnd = new Date(new Date(a.endDate).setFullYear(new Date(a.endDate).getFullYear()+1)).toISOString().slice(0,10); await this.store.update('amc', id, { startDate: a.endDate, endDate: newEnd }); this.renderAmc(); Utils.toast('Renewed'); }
+  async deleteAmc(id) { if(confirm('Delete contract?')) { await this.store.delete('amc', id); this.renderAmc(); } }
+  // ----- INVENTORY -----
+  renderInventory() {
+    const items = this.store.get('inventory');
+    const cols = [{ key:'name', label:'Item' }, { key:'qty', label:'Stock' }, { key:'unit', label:'Unit' }];
+    const actions = (row) => `<button class="success sm" onclick="window.app.adjustStock('${row.id}',1)">+</button><button class="warn sm" onclick="window.app.adjustStock('${row.id}',-1)">−</button><button class="sec sm" onclick="window.app.showInventoryForm('${row.id}')">✏️</button><button class="danger sm" onclick="window.app.deleteInventoryItem('${row.id}')">🗑️</button>`;
+    document.getElementById('ca').innerHTML = `<div class="fb mb3"><button onclick="window.app.showInventoryForm()">+ Add Item</button></div><div class="card" style="padding:0;" id="inventoryTable">${Utils.table(items, cols, actions, 'No inventory items.')}</div>`;
+  }
+  showInventoryForm(id) {
+    const it = id ? this.store.byId('inventory', id) : {};
+    this.openModal(id ? 'Edit Item' : 'Add Item', `<form onsubmit="window.app.saveInventoryItem(event, '${id||''}')"><input name="name" required placeholder="Item name" value="${it.name||''}"><input type="number" name="qty" min="0" required value="${it.qty||0}"><select name="unit">${['Litres','ml','kg','g','Pieces','Bottles'].map(u=>`<option ${it.unit===u?'selected':''}>${u}</option>`).join('')}</select><button type="submit">Save</button></form>`);
+  }
+  async saveInventoryItem(e, id) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.target)); if(id) await this.store.update('inventory', id, data); else await this.store.add('inventory', data); this.closeModal(); this.renderInventory(); Utils.toast('Saved'); }
+  async adjustStock(id, delta) { const it = this.store.byId('inventory', id); const newQty = Math.max(0, Number(it.qty) + delta); await this.store.update('inventory', id, { qty: newQty }); this.renderInventory(); }
+  async deleteInventoryItem(id) { if(confirm('Delete?')) { await this.store.delete('inventory', id); this.renderInventory(); } }
+  // ----- REPORTS -----
+  renderReports() { document.getElementById('ca').innerHTML = `<div class="card"><h3>Reports</h3><button onclick="window.app.exportCSV('customers')">Export Customers CSV</button><button onclick="window.app.exportCSV('invoices')">Export Invoices CSV</button></div>`; }
+  exportCSV(table) {
+    const data = this.store.get(table);
+    if(!data.length) { Utils.toast('No data','danger'); return; }
+    const keys = Object.keys(data[0]).filter(k => typeof data[0][k] !== 'object');
+    let csv = keys.join(',') + '\n';
+    data.forEach(row => { csv += keys.map(k => `"${(row[k]||'').toString().replace(/"/g,'""')}"`).join(',') + '\n'; });
+    const blob = new Blob([csv], {type:'text/csv'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pct_${table}_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(a.href); Utils.toast('Exported');
+  }
+  // ----- SETTINGS (with fixed logo uploads) -----
+  renderSettings() {
+    const s = this.store.db.settings;
+    const users = this.store.get('users');
+    const logs = this.store.get('logs');
+    document.getElementById('ca').innerHTML = `
+      <div class="g g2 mb4">
+        <div class="card"><h4>Company Details</h4><form onsubmit="window.app.saveCompanySettings(event)"><input name="companyName" value="${s.companyName||''}"><input name="companyTagline" value="${s.companyTagline||''}"><textarea name="companyAddress">${s.companyAddress||''}</textarea><div class="fr"><input name="companyPhone" value="${s.companyPhone||''}"><input name="companyGST" value="${s.companyGST||''}"></div><button type="submit">Save</button></form></div>
+        <div class="card"><h4>Logos & Backup</h4>
+          <label>Company Logo</label><input type="file" accept="image/*" onchange="window.app.uploadLogo(event, 'companyLogo')">
+          ${s.companyLogo ? `<img src="${s.companyLogo}" style="max-height:60px; margin-top:5px; border:1px solid var(--border); border-radius:4px;">` : '<p class="muted" style="font-size:0.75rem;">No logo uploaded</p>'}
+          <label style="margin-top:12px;">Member Logo (IPCA / Association)</label><input type="file" accept="image/*" onchange="window.app.uploadLogo(event, 'memberLogo')">
+          ${s.memberLogo ? `<img src="${s.memberLogo}" style="max-height:60px; margin-top:5px; border:1px solid var(--border); border-radius:4px;">` : '<p class="muted" style="font-size:0.75rem;">No logo uploaded</p>'}
+          <div style="margin-top:15px;"><button class="sec" onclick="window.app.backupData()">📥 Download Backup</button><button class="sec" style="margin-left:8px;" onclick="document.getElementById('restoreFile').click()">📤 Restore Backup</button><input type="file" id="restoreFile" style="display:none" accept=".json" onchange="window.app.restoreData(event)"></div>
+        </div>
+      </div>
+      <div class="card mb4"><h4>Users</h4>${Utils.table(users, [{key:'username',label:'Username'},{key:'role',label:'Role'}], row => this.me.id !== row.id ? `<button class="danger sm" onclick="window.app.deleteUser('${row.id}')">Delete</button>` : '<span>You</span>')}<button class="sec" onclick="window.app.showAddUserForm()">+ Add User</button></div>
+      <div class="card"><h4>Audit Log</h4><div style="max-height:300px;overflow-y:auto;">${Utils.table(logs.slice(0,100), [{key:'time',label:'Time'},{key:'user',label:'User'},{key:'action',label:'Action'}], null)}</div></div>
+    `;
+  }
+
+  async uploadLogo(e, key) {
+    const file = e.target.files[0];
+    if (!file) return;
+    Utils.toast(`Compressing ${key === 'companyLogo' ? 'company' : 'member'} logo...`, "info");
+    try {
+      const compressedBase64 = await this.compressImage(file, 0.7, 800);
+      if (!compressedBase64) throw new Error("Compression failed");
+      this.store.db.settings[key] = compressedBase64;
+      await this.store.save();
+      this.renderSettings();
+      Utils.toast(`${key === 'companyLogo' ? 'Company' : 'Member'} logo saved permanently!`);
+    } catch (err) {
+      console.error("Logo upload error:", err);
+      Utils.toast(`Failed to save ${key}. Error: ${err.message}`, "danger");
+    }
+  }
+
+  compressImage(file, quality = 0.7, maxWidth = 800) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = (height * maxWidth) / width;
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          let outputType = file.type;
+          if (outputType !== 'image/jpeg' && outputType !== 'image/png' && outputType !== 'image/webp') {
+            outputType = 'image/jpeg';
+          }
+          const base64 = canvas.toDataURL(outputType, quality);
+          resolve(base64);
+        };
+        img.onerror = (err) => reject(new Error("Image load failed"));
+        img.src = ev.target.result;
+      };
+      reader.onerror = (err) => reject(new Error("File read failed"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async saveCompanySettings(e) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.target)); Object.assign(this.store.db.settings, data); await this.store.save(); this.renderSettings(); Utils.toast('Settings saved'); }
+  backupData() { const data = JSON.stringify(this.store.db); const blob = new Blob([data], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pct_backup_${new Date().toISOString().slice(0,10)}.json`; a.click(); }
+  restoreData(e) { const file = e.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = async ev => { try { const imported = JSON.parse(ev.target.result); if(imported.users && imported.customers) { this.store.db = imported; await this.store.save(); Utils.toast('Restored, reloading...'); setTimeout(()=>location.reload(), 1500); } else throw new Error(); } catch(err) { Utils.toast('Invalid backup','danger'); } }; reader.readAsText(file); }
+  showAddUserForm() { this.openModal('Add User', `<form onsubmit="window.app.saveNewUser(event)"><input name="username" required><input type="password" name="pass" required><select name="role"><option>technician</option><option>manager</option><option>admin</option></select><button type="submit">Add</button></form>`); }
+  async saveNewUser(e) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.target)); if(this.store.get('users').find(u=>u.username===data.username)) { Utils.toast('Username exists','danger'); return; } await this.store.add('users', data); this.closeModal(); this.renderSettings(); Utils.toast('User added'); }
+  async deleteUser(id) { if(confirm('Delete user?')) { await this.store.delete('users', id); this.renderSettings(); } }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  window.app = new App();
+});
+</script>
+</body>
+</html>
